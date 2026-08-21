@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleverApp — AI Lead Automation Platform</title>
+<meta name="description" content="Capture Facebook and website leads automatically. CleverApp qualifies, assigns and follows up from one AI-driven dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#07080D;
+    --surface:#0D0F17;
+    --surface-2:#12141F;
+    --border:rgba(255,255,255,.09);
+    --border-strong:rgba(255,255,255,.18);
+    --text:#F3F4F8;
+    --text-dim:#9BA1B0;
+    --text-faint:#5C6274;
+    --grad-a:#7C5CFF;
+    --grad-b:#00E3C7;
+    --lime:#C6FF3D;
+    --coral:#FF6B6B;
+    --amber:#FFB84D;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+    --maxw:1180px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:2;}
+  section{padding:120px 0; position:relative;}
+  @media (max-width:760px){ section{padding:80px 0;} }
+
+  h1,h2,h3,h4{font-family:var(--display); font-weight:600; letter-spacing:-.015em; line-height:1.08; color:var(--text);}
+
+  .grad-text{
+    background:linear-gradient(92deg,var(--grad-a) 0%, var(--grad-b) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--grad-b); display:inline-flex; align-items:center; gap:9px; margin-bottom:20px; font-weight:500;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%; background:var(--grad-b); box-shadow:0 0 10px var(--grad-b); animation:blink 2s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .lede{font-size:17.5px; color:var(--text-dim); max-width:560px;}
+
+  /* Global backdrop: grid + mesh */
+  .bg-fx{position:fixed; inset:0; z-index:0; pointer-events:none;}
+  .bg-grid{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 55% at 50% 0%, black 40%, transparent 90%);
+  }
+  .bg-orb{position:absolute; border-radius:50%; filter:blur(90px); opacity:.35;}
+  .bg-orb.o1{width:520px; height:520px; background:var(--grad-a); top:-160px; left:-120px; animation:drift1 22s ease-in-out infinite;}
+  .bg-orb.o2{width:460px; height:460px; background:var(--grad-b); top:120px; right:-160px; animation:drift2 26s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,40px);}}
+  @keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-50px,60px);}}
+
+  /* Buttons */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--body); font-weight:600; font-size:14.5px;
+    padding:13px 24px; border-radius:10px; cursor:pointer; border:1px solid transparent; transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+    white-space:nowrap;
+  }
+  .btn:focus-visible{outline:2px solid var(--grad-b); outline-offset:3px;}
+  .btn-primary{
+    background:linear-gradient(92deg,var(--grad-a),var(--grad-b)); color:#07080D; font-weight:700;
+    box-shadow:0 0 0 rgba(124,92,255,0);
+  }
+  .btn-primary:hover{ box-shadow:0 8px 30px -6px rgba(124,92,255,.65); transform:translateY(-1px); }
+  .btn-ghost{ background:rgba(255,255,255,.03); color:var(--text); border-color:var(--border-strong); backdrop-filter:blur(6px); }
+  .btn-ghost:hover{ border-color:var(--grad-b); background:rgba(0,227,199,.06); }
+  .btn-sm{padding:9px 17px; font-size:13px;}
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(7,8,13,.72); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+  }
+  header .wrap{display:flex; align-items:center; justify-content:space-between; height:74px;}
+  .logo{font-family:var(--display); font-weight:700; font-size:19px; display:flex; align-items:center; gap:10px; letter-spacing:-.01em;}
+  .logo-mark{
+    width:26px; height:26px; position:relative; flex-shrink:0;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+    clip-path:polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+  }
+  nav.primary-nav{display:flex; gap:34px;}
+  nav.primary-nav a{font-size:14px; font-weight:500; color:var(--text-dim); transition:color .15s ease;}
+  nav.primary-nav a:hover{color:var(--text);}
+  .header-actions{display:flex; gap:12px; align-items:center;}
+  @media (max-width:920px){ nav.primary-nav{display:none;} }
+
+  /* HERO */
+  .hero{padding-top:86px; padding-bottom:60px;}
+  .hero .wrap{display:grid; grid-template-columns:1fr .98fr; gap:60px; align-items:center;}
+  @media (max-width:1000px){ .hero .wrap{grid-template-columns:1fr;} }
+  .hero h1{font-size:clamp(36px,4.8vw,58px); margin-bottom:22px;}
+  .hero .lede{margin-bottom:34px; font-size:18px;}
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px;}
+  .trust-line{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-faint); letter-spacing:.02em;
+    padding-top:24px; border-top:1px solid var(--border);
+  }
+  .trust-line b{color:var(--text-dim); font-weight:500;}
+  .trust-line span.sep{color:var(--border-strong); margin:0 8px;}
+
+  /* Automation graph card */
+  .graph-card{
+    background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+    border:1px solid var(--border-strong); border-radius:20px; padding:26px;
+    backdrop-filter:blur(20px);
+    box-shadow:0 30px 90px -40px rgba(124,92,255,.5);
+    position:relative;
+  }
+  .graph-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px;}
+  .graph-head .label{font-family:var(--mono); font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.1em;}
+  .graph-head .live{display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; color:var(--lime);}
+  .live-dot{width:6px;height:6px;border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:blink 1.6s infinite;}
+
+  .graph-svg{width:100%; height:auto; overflow:visible;}
+  .node-label{font-family:var(--mono); font-size:9.5px; fill:var(--text-dim); text-anchor:middle;}
+  .node-label.on{fill:var(--text);}
+  .node-circle{fill:var(--surface-2); stroke:var(--border-strong); stroke-width:1.4;}
+  .node-circle.active{ fill:url(#nodeGlow); stroke:var(--grad-b); }
+  .edge-line{stroke:rgba(255,255,255,.14); stroke-width:1.4; fill:none;}
+  .pulse-dot{ fill:var(--grad-b); filter:drop-shadow(0 0 6px var(--grad-b)); }
+
+  .graph-foot{display:flex; justify-content:space-between; margin-top:26px; padding-top:18px; border-top:1px solid var(--border); flex-wrap:wrap; gap:16px;}
+  .graph-foot .metric .num{font-family:var(--mono); font-size:22px; font-weight:600;}
+  .graph-foot .metric .num.grad{ background:linear-gradient(92deg,var(--grad-a),var(--grad-b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .graph-foot .metric .lbl{font-size:10.5px; color:var(--text-faint); margin-top:3px; text-transform:uppercase; letter-spacing:.04em;}
+
+  /* Reveal on scroll */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* PROBLEM */
+  .problem-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:56px; background:var(--border); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+  @media (max-width:900px){ .problem-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .problem-grid{grid-template-columns:1fr;} }
+  .p-card{background:var(--surface); padding:30px 24px; position:relative;}
+  .p-card::before{content:""; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent-c,var(--grad-a));}
+  .p-card:nth-child(1){--accent-c:var(--coral);}
+  .p-card:nth-child(2){--accent-c:var(--amber);}
+  .p-card:nth-child(3){--accent-c:var(--grad-a);}
+  .p-card:nth-child(4){--accent-c:var(--grad-b);}
+  .p-card h3{font-size:16px; margin-bottom:9px;}
+  .p-card p{font-size:13.5px; color:var(--text-dim);}
+  .closing{font-family:var(--display); font-size:19px; color:var(--text); margin-top:26px; padding-left:18px; border-left:2px solid; border-image:linear-gradient(180deg,var(--grad-a),var(--grad-b)) 1;}
+
+  h2.section-h{font-size:clamp(28px,3.6vw,42px); max-width:660px;}
+  .section-lede{margin-top:18px;}
+
+  /* PRODUCT capability grid */
+  .cap-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:56px; background:var(--border); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+  @media (max-width:860px){ .cap-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .cap-grid{grid-template-columns:1fr;} }
+  .cap-card{background:var(--surface); padding:32px 26px; transition:background .25s ease;}
+  .cap-card:hover{background:var(--surface-2);}
+  .cap-card .idx{font-family:var(--mono); font-size:11px; color:var(--grad-b); margin-bottom:16px;}
+  .cap-card h3{font-size:17px; margin-bottom:9px;}
+  .cap-card p{font-size:14px; color:var(--text-dim);}
+
+  /* WORKFLOW */
+  .wf-row{display:grid; grid-template-columns:repeat(6,1fr); gap:0; position:relative; margin-top:60px;}
+  @media (max-width:900px){ .wf-row{grid-template-columns:1fr;} }
+  .wf-step{padding:26px 18px 26px 0; position:relative;}
+  .wf-row .wf-step:not(:last-child)::after{
+    content:""; position:absolute; top:23px; right:0; width:100%; height:1px;
+    background:linear-gradient(90deg, var(--grad-a), transparent);
+  }
+  @media (max-width:900px){
+    .wf-step{padding:22px 0 22px 32px; border-left:1px solid var(--border); margin-left:11px;}
+    .wf-row .wf-step:not(:last-child)::after{display:none;}
+  }
+  .wf-step .num{
+    font-family:var(--mono); font-size:13px; color:#07080D; background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+    width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-weight:700; position:relative; z-index:2;
+  }
+  @media (max-width:900px){ .wf-step .num{position:absolute; left:-14px; top:20px;} }
+  .wf-step h4{font-size:14.5px; margin-bottom:7px;}
+  .wf-step p{font-size:12.5px; color:var(--text-dim);}
+
+  /* LEAD QUALITY */
+  .quality{background:linear-gradient(180deg, var(--surface), var(--void) 90%);}
+  .metric-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:52px;}
+  @media (max-width:860px){ .metric-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .metric-grid{grid-template-columns:1fr;} }
+  .metric-card{
+    background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px; padding:22px 18px;
+    transition:border-color .2s ease;
+  }
+  .metric-card:hover{border-color:var(--grad-b);}
+  .metric-card .mlabel{font-family:var(--mono); font-size:11.5px; color:var(--text-dim);}
+  .metric-card .mrow{margin-top:16px; height:3px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden;}
+  .metric-card .mrow span{display:block; height:100%; background:linear-gradient(90deg,var(--grad-a),var(--grad-b)); border-radius:2px; width:0; transition:width 1.2s ease;}
+  .quality-close{margin-top:44px; font-size:15px; color:var(--text-dim); max-width:580px;}
+
+  /* META CAPI diagram */
+  .capi-diagram{margin-top:52px; display:flex; align-items:center; gap:0; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px;}
+  .capi-node{font-family:var(--mono); font-size:12.5px; text-align:center; padding:15px 16px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-2); flex:1; min-width:150px; color:var(--text-dim);}
+  .capi-node.on{ color:var(--text); border-color:var(--grad-b); box-shadow:0 0 24px -8px var(--grad-b) inset; }
+  .capi-arrow{padding:0 16px; font-size:18px; flex-shrink:0; background:linear-gradient(92deg,var(--grad-a),var(--grad-b)); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:700;}
+  @media (max-width:760px){ .capi-diagram{flex-direction:column; align-items:stretch;} .capi-arrow{transform:rotate(90deg); align-self:center; padding:8px 0;} }
+  .capi-note{margin-top:20px; font-size:12.5px; color:var(--text-faint); font-style:italic;}
+  .capi-benefits{margin-top:38px; display:grid; grid-template-columns:1fr 1fr; gap:11px 32px;}
+  @media (max-width:600px){ .capi-benefits{grid-template-columns:1fr;} }
+  .capi-benefits li{font-size:14.5px; padding-left:22px; position:relative; color:var(--text-dim);}
+  .capi-benefits li::before{content:"→"; position:absolute; left:0; color:var(--grad-b);}
+
+  /* INDUSTRIES */
+  .industries-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:56px;}
+  @media (max-width:900px){ .industries-grid{grid-template-columns:1fr;} }
+  .ind-card{
+    border:1px solid var(--border); border-radius:16px; padding:30px 26px; background:var(--surface);
+    display:flex; flex-direction:column; transition:transform .25s ease, border-color .25s ease;
+  }
+  .ind-card:hover{transform:translateY(-4px); border-color:var(--grad-a);}
+  .ind-card h3{font-size:19px; margin-bottom:13px;}
+  .ind-card p{font-size:14px; color:var(--text-dim); flex-grow:1;}
+  .ind-flow{margin-top:22px; font-family:var(--mono); font-size:10.5px; color:var(--grad-b); background:rgba(0,227,199,.06); border:1px solid rgba(0,227,199,.18); padding:13px; border-radius:9px; line-height:1.8;}
+
+  /* CASE STUDIES */
+  .case-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:56px;}
+  @media (max-width:900px){ .case-grid{grid-template-columns:1fr;} }
+  .case-card{border:1px solid var(--border); border-radius:16px; padding:28px 24px; background:var(--surface);}
+  .case-card .tag{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint);}
+  .case-stat{font-family:var(--display); font-size:24px; font-weight:700; margin:16px 0 4px;}
+  .case-stat.second{margin-top:12px;}
+  .case-card p.desc{font-size:13.5px; color:var(--text-dim); margin-top:16px;}
+  .case-card .rl{display:inline-block; margin-top:20px; font-size:13px; font-weight:600; color:var(--grad-b); border-bottom:1px solid var(--grad-b); padding-bottom:2px;}
+  .case-note{margin-top:22px; font-size:12px; color:var(--text-faint); font-family:var(--mono);}
+
+  /* INTEGRATIONS */
+  .integ-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-top:52px;}
+  @media (max-width:900px){ .integ-grid{grid-template-columns:repeat(2,1fr);} }
+  .integ-group{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px;}
+  .integ-group h4{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--grad-b); margin-bottom:14px;}
+  .integ-group ul li{font-size:13.5px; color:var(--text-dim); padding:8px 0; border-bottom:1px solid var(--border);}
+  .integ-group ul li:last-child{border-bottom:none;}
+  .badge-soon{font-family:var(--mono); font-size:9px; color:var(--amber); margin-left:6px; border:1px solid var(--amber); border-radius:20px; padding:1px 7px;}
+
+  /* TRUST */
+  .trust-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:56px; background:var(--border); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+  @media (max-width:860px){ .trust-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .trust-grid{grid-template-columns:1fr;} }
+  .trust-item{background:var(--surface); padding:26px 22px; font-size:14px; color:var(--text-dim); display:flex; gap:13px; align-items:flex-start;}
+  .trust-item .dot{width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg,var(--grad-a),var(--grad-b)); margin-top:6px; flex-shrink:0;}
+  .partner-strip{margin-top:42px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;}
+  .partner-badge{font-family:var(--mono); font-size:11px; border:1px dashed var(--border-strong); border-radius:20px; padding:9px 18px; color:var(--text-faint);}
+
+  /* FAQ */
+  .faq-list{margin-top:52px; max-width:780px;}
+  .faq-item{border-bottom:1px solid var(--border);}
+  .faq-item summary{
+    cursor:pointer; padding:22px 0; font-size:16px; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:20px;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{content:"+"; font-family:var(--mono); font-size:20px; color:var(--grad-b); flex-shrink:0; transition:transform .2s ease;}
+  .faq-item[open] summary::after{transform:rotate(45deg);}
+  .faq-item p{padding:0 0 24px; font-size:14.5px; color:var(--text-dim); max-width:660px;}
+
+  /* FINAL CTA */
+  .final-cta{text-align:center; position:relative;}
+  .final-cta .cta-glow{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:600px; height:300px; background:radial-gradient(ellipse, rgba(124,92,255,.35), transparent 70%);
+    filter:blur(60px); z-index:-1;
+  }
+  .final-cta .eyebrow{justify-content:center;}
+  .final-cta h2{font-size:clamp(30px,4.2vw,48px); max-width:660px; margin:0 auto;}
+  .final-cta .lede{color:var(--text-dim); margin:20px auto 34px; max-width:480px;}
+  .final-cta .cta-row{justify-content:center;}
+
+  footer{padding:40px 0; text-align:center; font-size:12.5px; color:var(--text-faint); font-family:var(--mono); border-top:1px solid var(--border);}
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-orb, .live-dot, .eyebrow .dot{animation:none;}
+    .reveal{opacity:1; transform:none; transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-fx">
+  <div class="bg-grid"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark"></span>CleverApp</div>
+    <nav class="primary-nav">
+      <a href="#product">Product</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#industries">Industries</a>
+      <a href="#results">Results</a>
+      <a href="#integrations">Integrations</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#" class="btn btn-ghost btn-sm">Request Access</a>
+      <a href="#" class="btn btn-primary btn-sm">Log In</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><span class="dot"></span>AI Lead Automation Platform</div>
+      <h1>Every Lead. One Place.<br><span class="grad-text">Every Follow-Up on Time.</span></h1>
+      <p class="lede">Capture Facebook and website leads automatically. CleverApp qualifies, assigns and follows up from one AI-driven dashboard — then tracks every enquiry from first response to final conversion.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-primary">Log In to Your Dashboard</a>
+        <a href="#workflow" class="btn btn-ghost">See How It Works</a>
+      </div>
+      <div class="trust-line"><b>Integrates with:</b> Facebook Instant Forms <span class="sep">·</span> Meta Conversions API <span class="sep">·</span> WhatsApp <span class="sep">·</span> Google Ads <span class="sep">·</span> CRM</div>
+    </div>
+
+    <div class="graph-card">
+      <div class="graph-head">
+        <span class="label">CleverApp automation graph</span>
+        <span class="live"><span class="live-dot"></span>Live</span>
+      </div>
+
+      <svg class="graph-svg" viewBox="0 0 460 170" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="nodeGlow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#12141F"/>
+            <stop offset="100%" stop-color="#0D0F17"/>
+          </radialGradient>
+          <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7C5CFF"/>
+            <stop offset="100%" stop-color="#00E3C7"/>
+          </linearGradient>
+        </defs>
+
+        <!-- edges -->
+        <path id="e1" class="edge-line" d="M45,60 L145,60"/>
+        <path id="e2" class="edge-line" d="M145,60 L145,110 L235,110"/>
+        <path id="e3" class="edge-line" d="M235,110 L325,110 L325,60"/>
+        <path id="e4" class="edge-line" d="M325,60 L415,60"/>
+
+        <!-- nodes -->
+        <g>
+          <circle class="node-circle active" cx="45" cy="60" r="17"/>
+          <text class="node-label on" x="45" y="95">FB Form</text>
+
+          <circle class="node-circle" cx="145" cy="60" r="17" id="node2"/>
+          <text class="node-label" x="145" y="95" id="label2">AI Qualify</text>
+
+          <circle class="node-circle" cx="235" cy="110" r="17" id="node3"/>
+          <text class="node-label" x="235" y="145" id="label3">Assign</text>
+
+          <circle class="node-circle" cx="325" cy="60" r="17" id="node4"/>
+          <text class="node-label" x="325" y="95" id="label4">Follow-Up</text>
+
+          <circle class="node-circle" cx="415" cy="60" r="17" id="node5"/>
+          <text class="node-label" x="415" y="95" id="label5">Converted</text>
+        </g>
+
+        <!-- traveling pulses -->
+        <circle class="pulse-dot" r="3.4">
+          <animateMotion dur="4.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+            <mpath href="#e1"/>
+          </animateMotion>
+        </circle>
+        <circle class="pulse-dot" r="3.4">
+          <animateMotion dur="4.5s" begin="1.1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+            <mpath href="#e2"/>
+          </animateMotion>
+        </circle>
+        <circle class="pulse-dot" r="3.4">
+          <animateMotion dur="4.5s" begin="2.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+            <mpath href="#e3"/>
+          </animateMotion>
+        </circle>
+        <circle class="pulse-dot" r="3.4">
+          <animateMotion dur="4.5s" begin="3.3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+            <mpath href="#e4"/>
+          </animateMotion>
+        </circle>
+      </svg>
+
+      <div class="graph-foot">
+        <div class="metric"><div class="num grad">2m 40s</div><div class="lbl">Avg first response</div></div>
+        <div class="metric"><div class="num grad">68%</div><div class="lbl">Contact rate</div></div>
+        <div class="metric"><div class="num grad">12</div><div class="lbl">Active leads today</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>The Real Cost of Slow Follow-Up</div>
+    <h2 class="section-h">A New Lead Should Never Have to Wait.</h2>
+    <p class="lede section-lede">A form is submitted. The notification gets buried. The spreadsheet is updated later. By the time someone calls, the prospect has moved on.</p>
+    <p class="closing">The problem is not lead volume. It is what happens after the lead arrives.</p>
+
+    <div class="problem-grid">
+      <div class="p-card"><h3>Scattered Leads</h3><p>Enquiries sit across Facebook, websites, chats and spreadsheets.</p></div>
+      <div class="p-card"><h3>Slow Response</h3><p>Your team finds the lead after the buying moment has passed.</p></div>
+      <div class="p-card"><h3>Missed Ownership</h3><p>No one knows who should call, follow up or update the status.</p></div>
+      <div class="p-card"><h3>Unclear Quality</h3><p>You see form submissions — not which campaigns create qualified customers.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section id="product" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>One Lead Workspace</div>
+    <h2 class="section-h">Manage Every Lead From One <span class="grad-text">AI Dashboard.</span></h2>
+    <p class="lede section-lede">CleverApp connects your lead sources, sales team and follow-up process so every enquiry has an owner, a next action and a measurable outcome.</p>
+
+    <div class="cap-grid">
+      <div class="cap-card"><div class="idx">01</div><h3>Capture Automatically</h3><p>Bring Facebook Instant Form and website leads into one live workspace.</p></div>
+      <div class="cap-card"><div class="idx">02</div><h3>Qualify Early</h3><p>Use budget, location, service, timeline and custom questions to identify serious prospects.</p></div>
+      <div class="cap-card"><div class="idx">03</div><h3>Assign Instantly</h3><p>Route each lead to the right person, branch, project or sales team using clear rules.</p></div>
+      <div class="cap-card"><div class="idx">04</div><h3>Follow Up Faster</h3><p>Trigger WhatsApp messages, email responses, call tasks and team alerts without manual handoffs.</p></div>
+      <div class="cap-card"><div class="idx">05</div><h3>Track Every Stage</h3><p>See which leads are new, contacted, qualified, booked, converted or lost.</p></div>
+      <div class="cap-card"><div class="idx">06</div><h3>Improve Campaign Quality</h3><p>Send verified lead outcomes back to Meta through Conversions API — when configured — so measurement can go beyond form submissions.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section id="workflow" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>From Form to Conversion</div>
+    <h2 class="section-h">The Follow-Up Process — <span class="grad-text">Automated.</span></h2>
+
+    <div class="wf-row">
+      <div class="wf-step"><div class="num">1</div><h4>Lead Captured</h4><p>A new enquiry enters the dashboard the moment a form is submitted.</p></div>
+      <div class="wf-step"><div class="num">2</div><h4>Lead Qualified</h4><p>The system records the details your team needs to judge intent and fit.</p></div>
+      <div class="wf-step"><div class="num">3</div><h4>Lead Assigned</h4><p>The right salesperson or location receives the lead and an instant alert.</p></div>
+      <div class="wf-step"><div class="num">4</div><h4>Response Triggered</h4><p>The prospect receives a timely acknowledgement through the selected channel.</p></div>
+      <div class="wf-step"><div class="num">5</div><h4>Follow-Up Tracked</h4><p>Calls, messages, notes, reminders and status changes stay with the lead.</p></div>
+      <div class="wf-step"><div class="num">6</div><h4>Outcome Measured</h4><p>Appointments, visits, qualified opportunities and conversions connect back to their source.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEAD QUALITY -->
+<section class="quality reveal" id="results">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Beyond Lead Volume</div>
+    <h2 class="section-h">Stop Counting Leads.<br><span class="grad-text">Start Measuring Lead Quality.</span></h2>
+    <p class="lede section-lede">Know which campaigns bring genuine buying intent — not just the lowest cost per form submission.</p>
+
+    <div class="metric-grid">
+      <div class="metric-card"><div class="mlabel">First-response time</div><div class="mrow"><span data-w="82%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Contact rate</div><div class="mrow"><span data-w="68%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Qualified lead rate</div><div class="mrow"><span data-w="54%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Appointment / visit rate</div><div class="mrow"><span data-w="46%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Lead-to-conversion rate</div><div class="mrow"><span data-w="38%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Cost per qualified lead</div><div class="mrow"><span data-w="60%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Source-to-revenue performance</div><div class="mrow"><span data-w="70%"></span></div></div>
+      <div class="metric-card"><div class="mlabel">Follow-up completion</div><div class="mrow"><span data-w="88%"></span></div></div>
+    </div>
+    <p class="quality-close">Give marketing clearer feedback. Give sales better opportunities. Give leadership one reliable view.</p>
+  </div>
+</section>
+
+<!-- META CAPI -->
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Meta CAPI Integration</div>
+    <h2 class="section-h">Show Meta Which Leads <span class="grad-text">Actually Convert.</span></h2>
+    <p class="lede section-lede">Connect downstream lead outcomes from your system to Meta through Conversions API. Measure more than form fills and help campaigns learn from qualified leads, booked appointments and completed sales — subject to your event setup and data permissions.</p>
+
+    <div class="capi-diagram">
+      <div class="capi-node on">Facebook Form</div>
+      <div class="capi-arrow">→</div>
+      <div class="capi-node on">CleverApp Dashboard</div>
+      <div class="capi-arrow">→</div>
+      <div class="capi-node on">Qualified / Booked / Won</div>
+      <div class="capi-arrow">→</div>
+      <div class="capi-node">Meta CAPI</div>
+    </div>
+    <p class="capi-note">Use browser and server events with correct event mapping, consent controls and deduplication where applicable.</p>
+
+    <ul class="capi-benefits">
+      <li>Connect CRM and offline outcomes to Meta</li>
+      <li>Improve measurement across the lead journey</li>
+      <li>Reduce data gaps caused by browser limitations</li>
+      <li>Optimise toward valuable actions — not lead volume alone</li>
+      <li>Monitor event matching and delivery health</li>
+    </ul>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Built Around Your Sales Process</div>
+    <h2 class="section-h">Lead Automation for <span class="grad-text">High-Intent Businesses.</span></h2>
+
+    <div class="industries-grid">
+      <div class="ind-card">
+        <h3>Real Estate</h3>
+        <p>Qualify buyers by project, location, budget and timeline. Route enquiries instantly, schedule site visits and track every lead through booking.</p>
+        <div class="ind-flow">Project Enquiry → Qualification → Agent Assignment → Site Visit → Booking</div>
+      </div>
+      <div class="ind-card">
+        <h3>Salons</h3>
+        <p>Capture campaign enquiries, match prospects to the right service or branch and turn follow-ups into confirmed consultations and appointments.</p>
+        <div class="ind-flow">Service Enquiry → Branch Assignment → Consultation → Appointment → Repeat Visit</div>
+      </div>
+      <div class="ind-card">
+        <h3>Wedding Venues</h3>
+        <p>Qualify enquiries by event date, guest count, budget and venue preference. Assign the right manager, schedule visits and track booking outcomes.</p>
+        <div class="ind-flow">Event Enquiry → Qualification → Venue Visit → Proposal → Booking</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Proof Beyond Lead Volume</div>
+    <h2 class="section-h">Built to Improve What Happens <span class="grad-text">After the Click.</span></h2>
+
+    <div class="case-grid">
+      <div class="case-card">
+        <div class="tag">Real Estate</div>
+        <div class="case-stat grad-text">[XX%] faster first response</div>
+        <div class="case-stat second grad-text">[XX%] more qualified site visits</div>
+        <p class="desc">Facebook enquiries were captured, assigned by project and followed up through one defined workflow.</p>
+        <a href="#" class="rl">Read the Case Study →</a>
+      </div>
+      <div class="case-card">
+        <div class="tag">Salon Group</div>
+        <div class="case-stat grad-text">[XX%] more confirmed appointments</div>
+        <div class="case-stat second grad-text">[XX%] fewer unattended enquiries</div>
+        <p class="desc">Campaign leads were routed by location and service, with instant responses and scheduled follow-up tasks.</p>
+        <a href="#" class="rl">Read the Case Study →</a>
+      </div>
+      <div class="case-card">
+        <div class="tag">Wedding Venue</div>
+        <div class="case-stat grad-text">[XX%] more qualified venue visits</div>
+        <div class="case-stat second grad-text">[XX%] enquiry-to-booking improvement</div>
+        <p class="desc">Prospects were qualified by event details before being assigned to the venue sales team.</p>
+        <a href="#" class="rl">Read the Case Study →</a>
+      </div>
+    </div>
+    <p class="case-note">// Placeholder metrics — replace with audited client results before publishing.</p>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section id="integrations" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Connect Your Lead Stack</div>
+    <h2 class="section-h">Your Tools. <span class="grad-text">One Lead Workflow.</span></h2>
+    <p class="lede section-lede">Connect the channels where leads arrive with the tools your team already uses to respond, sell and report.</p>
+
+    <div class="integ-grid">
+      <div class="integ-group"><h4>Lead Sources</h4><ul><li>Facebook Lead Ads</li><li>Website Forms</li><li>Google Ads <span class="badge-soon">Soon</span></li></ul></div>
+      <div class="integ-group"><h4>Communication</h4><ul><li>WhatsApp</li><li>Email</li><li>SMS <span class="badge-soon">Soon</span></li></ul></div>
+      <div class="integ-group"><h4>Sales</h4><ul><li>CRM</li><li>Call Tools</li><li>Calendars</li></ul></div>
+      <div class="integ-group"><h4>Automation</h4><ul><li>Webhooks</li><li>APIs</li><li>Zapier</li></ul></div>
+      <div class="integ-group"><h4>Measurement</h4><ul><li>Meta Conversions API</li><li>Google Analytics</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Built for Daily Sales Operations</div>
+    <h2 class="section-h">Fast for Teams. <span class="grad-text">Clear for Leadership.</span></h2>
+    <p class="lede section-lede">Keep lead ownership, activity and outcomes visible without relying on scattered sheets or manual reports.</p>
+
+    <div class="trust-grid">
+      <div class="trust-item"><span class="dot"></span>Defined user roles and lead ownership</div>
+      <div class="trust-item"><span class="dot"></span>Complete activity and follow-up history</div>
+      <div class="trust-item"><span class="dot"></span>Clear campaign and source tracking</div>
+      <div class="trust-item"><span class="dot"></span>Consent-aware data collection</div>
+      <div class="trust-item"><span class="dot"></span>Secure, monitored integrations</div>
+      <div class="trust-item"><span class="dot"></span>Exportable performance reporting</div>
+    </div>
+
+    <div class="partner-strip">
+      <span class="partner-badge">Meta Business Partner — pending verification</span>
+      <span class="partner-badge">Google Partner — pending verification</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Questions</div>
+    <h2 class="section-h">Frequently Asked.</h2>
+
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Can it capture Facebook Instant Form leads automatically?</summary>
+        <p>Yes — once the Facebook Page and lead source are connected, new form submissions can enter the dashboard automatically.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can we manage leads from multiple campaigns or locations?</summary>
+        <p>Yes. Leads can be organised and routed using fields such as campaign, project, branch, service or location, based on the rules configured for your account.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does the platform improve lead quality?</summary>
+        <p>It captures qualification details, tracks sales outcomes and shows which sources create qualified conversations, appointments and conversions — not only submissions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it support WhatsApp follow-up?</summary>
+        <p>WhatsApp messages and follow-up workflows can be enabled through a supported WhatsApp Business integration and approved message templates.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does Meta Conversions API do?</summary>
+        <p>It creates a direct connection between eligible marketing data from your server, website or CRM and Meta for measurement and campaign optimisation. Results depend on event setup, data quality and consent.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can managers see team performance?</summary>
+        <p>Managers can view lead ownership, response times, pipeline stages and outcome reporting available within the configured dashboard.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How quickly can we start?</summary>
+        <p>Setup time depends on the number of lead sources, users, routing rules and integrations. We begin with a short workflow and data-mapping review.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta reveal">
+  <div class="cta-glow"></div>
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Your Next Lead Is Already on the Way</div>
+    <h2>Be Ready <span class="grad-text">Before It Arrives.</span></h2>
+    <p class="lede">Log in to manage every enquiry, follow-up and conversion from one place.</p>
+    <div class="cta-row">
+      <a href="#" class="btn btn-primary">Log In to Your Dashboard</a>
+      <a href="#" class="btn btn-ghost">Request Access</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 CleverApp. All rights reserved.</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{threshold:.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  // Metric bar fill on view
+  const bars = document.querySelectorAll('.mrow span');
+  const barIo = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.style.width = e.target.dataset.w; barIo.unobserve(e.target); }
+    });
+  },{threshold:.3});
+  bars.forEach(b=>barIo.observe(b));
+
+  // Cycle "active" node highlight in hero graph
+  const nodeIds = ['node2','node3','node4','node5'];
+  const labelIds = ['label2','label3','label4','label5'];
+  let ni = 0;
+  setInterval(()=>{
+    nodeIds.forEach((id,i)=>{
+      const el = document.getElementById(id);
+      const lb = document.getElementById(labelIds[i]);
+      if(!el) return;
+      if(i === ni){ el.classList.add('active'); lb.classList.add('on'); }
+      else { el.classList.remove('active'); lb.classList.remove('on'); }
+    });
+    ni = (ni + 1) % nodeIds.length;
+  }, 1100);
+</script>
+
+</body>
+</html>
